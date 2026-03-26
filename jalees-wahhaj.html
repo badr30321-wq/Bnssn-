@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>جليس وهّاج</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b3e;
+    --teal: #1a9fa0;
+    --teal-light: #2bc5c6;
+    --white: #ffffff;
+    --glass: rgba(255,255,255,0.10);
+    --shadow: 0 8px 32px rgba(0,0,0,0.3);
+    --trans: cubic-bezier(0.4,0,0.2,1);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; font-family:'Tajawal',sans-serif; background:var(--navy); color:#fff; overflow-x:hidden; }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 15% 20%, rgba(192,57,43,0.20) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 85% 75%, rgba(26,159,160,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(142,68,173,0.10) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .bg-pattern {
+    position:fixed; inset:0; z-index:0;
+    pointer-events:none; overflow:hidden; opacity:0.045;
+  }
+  .bg-pattern span {
+    position:absolute;
+    font-family:'Amiri',serif;
+    color:#fff;
+    transform-origin:center;
+    user-select:none;
+  }
+
+  #app {
+    position:relative; z-index:1;
+    max-width:430px; margin:0 auto;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+
+  .page {
+    display:none; flex-direction:column;
+    min-height:100vh; padding:0 0 90px;
+  }
+  .page.active { display:flex; animation: slideInR 0.38s var(--trans) forwards; }
+  .page.slide-l.active { animation: slideInL 0.38s var(--trans) forwards; }
+  @keyframes slideInR { from{opacity:0;transform:translateX(-28px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes slideInL { from{opacity:0;transform:translateX(28px)} to{opacity:1;transform:translateX(0)} }
+
+  /* ── HEADER ── */
+  .app-header {
+    padding:18px 18px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:100;
+    background:linear-gradient(to bottom, rgba(13,27,62,0.97) 80%, transparent);
+    backdrop-filter:blur(12px);
+  }
+  .logo-wrap { display:flex; align-items:center; gap:10px; }
+  .logo-icon {
+    width:46px; height:46px;
+    background:linear-gradient(135deg, var(--teal), #0a5e5f);
+    border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+    box-shadow:0 4px 16px rgba(26,159,160,0.45);
+    position:relative; overflow:hidden;
+    flex-shrink:0;
+  }
+  .logo-icon::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.18),transparent); }
+  .logo-text { display:flex; flex-direction:column; line-height:1.15; }
+  .logo-text .n1 { font-size:19px; font-weight:900; letter-spacing:.5px; }
+  .logo-text .n2 { font-size:12px; color:var(--teal-light); font-weight:500; }
+  .back-btn {
+    background:rgba(255,255,255,0.09); border:1px solid rgba(255,255,255,0.14);
+    border-radius:10px; padding:8px 14px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-size:13px; color:#fff;
+    display:flex; align-items:center; gap:5px;
+    transition:background .2s;
+  }
+  .back-btn:hover { background:rgba(255,255,255,0.16); }
+
+  /* ── QUOTE ── */
+  .quote-banner {
+    margin:4px 18px 20px;
+    padding:15px 18px;
+    background:linear-gradient(135deg,rgba(26,159,160,0.13),rgba(13,27,62,0.25));
+    border:1px solid rgba(26,159,160,0.22);
+    border-radius:15px;
+    font-family:'Amiri',serif;
+    font-size:14.5px; line-height:1.85;
+    color:rgba(255,255,255,0.88);
+    text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .quote-banner::before {
+    content:'"'; position:absolute; top:-14px; right:10px;
+    font-size:90px; color:rgba(26,159,160,0.12); font-family:serif; line-height:1;
+  }
+  .q-source { font-size:12px; color:var(--teal-light); margin-top:7px; font-family:'Tajawal',sans-serif; }
+
+  /* ── GRADE CARDS ── */
+  .grades-wrap { padding:0 18px; display:flex; flex-direction:column; gap:13px; }
+  .grade-card {
+    border-radius:20px; padding:20px 20px 16px;
+    cursor:pointer; position:relative; overflow:hidden;
+    transition:transform .28s var(--trans), box-shadow .28s;
+    box-shadow:0 6px 26px rgba(0,0,0,0.28);
+    border:1px solid rgba(255,255,255,0.07);
+  }
+  .grade-card:active { transform:scale(0.975); }
+  .grade-card::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.07),transparent); pointer-events:none; border-radius:20px; }
+  .gc1 { background:linear-gradient(140deg,#1565a0,#0d3f6a); }
+  .gc2 { background:linear-gradient(140deg,#157a50,#0d5034); }
+  .gc3 { background:linear-gradient(140deg,#9c1939,#650f26); }
+  .gc-row { display:flex; align-items:center; justify-content:space-between; }
+  .gc-info h3 { font-size:21px; font-weight:800; margin-bottom:3px; }
+  .gc-info .gc-cnt { font-size:13px; color:rgba(255,255,255,0.72); }
+  .gc-num {
+    width:52px; height:52px; border-radius:50%;
+    background:rgba(255,255,255,0.14);
+    display:flex; align-items:center; justify-content:center;
+    font-size:25px; font-weight:900; font-family:'Amiri',serif;
+    flex-shrink:0;
+  }
+  .gc-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:11px; }
+  .chip {
+    font-size:10.5px; background:rgba(255,255,255,0.11);
+    border-radius:20px; padding:3px 9px;
+    color:rgba(255,255,255,0.78); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; max-width:110px;
+  }
+
+  /* ── OWNER BTN ── */
+  .owner-btn-row { padding:10px 18px 0; }
+  .owner-btn {
+    width:100%; padding:11px; border-radius:12px;
+    background:rgba(255,255,255,0.055); border:1px solid rgba(255,255,255,0.11);
+    color:rgba(255,255,255,0.55); font-family:'Tajawal',sans-serif;
+    font-size:13px; cursor:pointer; transition:all .2s;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .owner-btn:hover { background:rgba(255,255,255,0.10); color:#fff; }
+
+  /* ── BOOKS PAGE ── */
+  .bp-topbar {
+    padding:4px 18px 14px;
+    display:flex; align-items:center; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
+  }
+  .qbtn {
+    padding:8px 13px; border-radius:10px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-size:12px; font-weight:600;
+    border:none; transition:all .2s; white-space:nowrap;
+  }
+  .qbtn-r { background:rgba(26,159,160,0.18); color:var(--teal-light); border:1px solid rgba(26,159,160,0.28); }
+  .qbtn-c { background:rgba(255,200,0,0.14); color:#ffd700; border:1px solid rgba(255,200,0,0.24); }
+  .books-list { padding:0 18px; display:flex; flex-direction:column; gap:9px; }
+  .book-row {
+    background:var(--glass); border:1px solid rgba(255,255,255,0.09);
+    border-radius:13px; padding:13px 15px;
+    cursor:pointer; transition:all .22s var(--trans);
+    display:flex; align-items:center; gap:10px;
+    position:relative; overflow:hidden;
+  }
+  .book-row::before {
+    content:''; position:absolute; right:0; top:0; bottom:0;
+    width:4px; border-radius:0 13px 13px 0;
+    transition:width .2s;
+  }
+  .g1 .book-row::before,.book-row.gc1-s::before { background:#2196f3; }
+  .g2 .book-row::before,.book-row.gc2-s::before { background:#4caf50; }
+  .g3 .book-row::before,.book-row.gc3-s::before { background:#f44336; }
+  .book-row:active { transform:scale(0.985); background:rgba(255,255,255,0.14); }
+  .book-row.is-done { opacity:.42; cursor:not-allowed; }
+  .book-row.is-done::after {
+    content:'✓'; position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:16px; color:#4caf50;
+  }
+  .book-row.is-inprog { border-color:rgba(255,200,0,0.35); background:rgba(255,200,0,0.07); }
+  .book-num { font-size:12px; color:rgba(255,255,255,0.35); font-weight:700; min-width:22px; text-align:center; }
+  .book-title { font-size:15px; font-weight:600; flex:1; }
+  .book-badge { font-size:13px; flex-shrink:0; }
+
+  /* ── MODAL ── */
+  .overlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,0.68); backdrop-filter:blur(7px);
+    align-items:flex-end; justify-content:center;
+  }
+  .overlay.open { display:flex; animation:fIn .22s forwards; }
+  @keyframes fIn{from{opacity:0}to{opacity:1}}
+  .sheet {
+    width:100%; max-width:430px;
+    background:linear-gradient(170deg,#1e2e58 0%,#0d1b3e 100%);
+    border-radius:22px 22px 0 0;
+    padding:26px 20px 42px;
+    border-top:1px solid rgba(255,255,255,0.11);
+    animation:sUp .32s var(--trans);
+    max-height:88vh; overflow-y:auto;
+  }
+  @keyframes sUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .handle { width:38px; height:4px; background:rgba(255,255,255,0.18); border-radius:2px; margin:0 auto 18px; }
+  .m-title { font-size:18px; font-weight:800; margin-bottom:18px; text-align:center; }
+  .fg { margin-bottom:14px; }
+  .fl { font-size:13px; color:rgba(255,255,255,0.68); margin-bottom:6px; display:block; font-weight:600; }
+  .fc {
+    width:100%; padding:11px 13px; border-radius:11px;
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.14);
+    color:#fff; font-family:'Tajawal',sans-serif; font-size:14px;
+    outline:none; transition:border .18s;
+  }
+  .fc:focus { border-color:var(--teal); background:rgba(26,159,160,0.09); }
+  select.fc option { background:#0d1b3e; color:#fff; }
+  .btn-p {
+    width:100%; padding:13px; border-radius:13px; border:none;
+    background:linear-gradient(135deg,var(--teal),#0a5e5f);
+    color:#fff; font-family:'Tajawal',sans-serif; font-size:15px; font-weight:700;
+    cursor:pointer; transition:all .18s; margin-top:5px;
+    box-shadow:0 4px 16px rgba(26,159,160,0.38);
+  }
+  .btn-p:active { transform:scale(0.98); }
+  .btn-s {
+    width:100%; padding:11px; border-radius:13px;
+    border:1px solid rgba(255,255,255,0.13); background:transparent;
+    color:rgba(255,255,255,0.45); font-family:'Tajawal',sans-serif;
+    font-size:13px; cursor:pointer; margin-top:7px; transition:all .18s;
+  }
+  .btn-s:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,.7); }
+
+  /* stats */
+  .sc { background:rgba(255,255,255,0.055); border-radius:13px; padding:13px 15px; margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .sc-name { font-size:14px; font-weight:600; flex:1; }
+  .sc-badge { background:var(--teal); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; flex-shrink:0; }
+  .rank-dot { width:26px; height:26px; border-radius:50%; background:rgba(255,200,0,0.18); color:#ffd700; display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:800; flex-shrink:0; }
+  .cur-card { background:linear-gradient(135deg,rgba(255,200,0,0.11),rgba(255,140,0,0.07)); border:1px solid rgba(255,200,0,0.22); border-radius:15px; padding:16px; margin-bottom:9px; }
+  .cur-title { font-size:15px; font-weight:700; margin-bottom:3px; }
+  .cur-sub { font-size:12px; color:rgba(255,255,255,0.55); }
+  .owner-tabs { display:flex; gap:7px; margin-bottom:14px; flex-wrap:wrap; }
+  .otab { padding:8px 13px; border-radius:10px; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:13px; font-weight:600; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.11); color:rgba(255,255,255,0.55); transition:all .18s; }
+  .otab.on { background:var(--teal); color:#fff; border-color:var(--teal); }
+  .search-f { width:100%; padding:10px 13px; border-radius:11px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.13); color:#fff; font-family:'Tajawal',sans-serif; font-size:14px; outline:none; margin-bottom:13px; }
+  .pw-w { position:relative; }
+  .pw-t { position:absolute; left:11px; top:50%; transform:translateY(-50%); background:none; border:none; color:rgba(255,255,255,.45); cursor:pointer; font-size:15px; }
+
+  .toast { position:fixed; top:18px; left:50%; transform:translateX(-50%); background:rgba(20,25,55,0.97); border:1px solid rgba(255,255,255,0.13); border-radius:12px; padding:11px 20px; font-size:14px; color:#fff; z-index:9999; box-shadow:0 8px 22px rgba(0,0,0,0.4); display:none; text-align:center; max-width:290px; min-width:200px; }
+  .toast.on { display:block; animation:tAnim .28s forwards; }
+  @keyframes tAnim{from{opacity:0;top:8px}to{opacity:1;top:18px}}
+
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.13);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="bg-pattern" id="bgPat"></div>
+
+<div id="app">
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="pg-home">
+  <div class="app-header">
+    <div class="logo-wrap">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">
+        <span class="n1">جليس</span>
+        <span class="n2">وهّاج ✨</span>
+      </div>
+    </div>
+    <button class="owner-btn" style="width:auto;padding:8px 13px;margin:0;border-radius:10px;font-size:12px;" onclick="openOwnerLogin()">📊 إحصائيات المالك</button>
+  </div>
+
+  <div style="padding:2px 18px 18px;">
+    <div class="quote-banner">
+      <div id="qText">...</div>
+      <div class="q-source" id="qSrc"></div>
+    </div>
+  </div>
+
+  <div class="grades-wrap">
+    <div class="grade-card gc1" onclick="gotoGrade(1)">
+      <div class="gc-row">
+        <div class="gc-info"><h3>أولى متوسط</h3><div class="gc-cnt" id="cnt1"></div></div>
+        <div class="gc-num">١</div>
+      </div>
+      <div class="gc-chips" id="chips1"></div>
+    </div>
+    <div class="grade-card gc2" onclick="gotoGrade(2)">
+      <div class="gc-row">
+        <div class="gc-info"><h3>ثاني متوسط</h3><div class="gc-cnt" id="cnt2"></div></div>
+        <div class="gc-num">٢</div>
+      </div>
+      <div class="gc-chips" id="chips2"></div>
+    </div>
+    <div class="grade-card gc3" onclick="gotoGrade(3)">
+      <div class="gc-row">
+        <div class="gc-info"><h3>ثالث متوسط</h3><div class="gc-cnt" id="cnt3"></div></div>
+        <div class="gc-num">٣</div>
+      </div>
+      <div class="gc-chips" id="chips3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ BOOKS ══════════ -->
+<div class="page slide-l" id="pg-books">
+  <div class="app-header">
+    <div class="logo-wrap">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">
+        <span class="n1" id="bk-grade-lbl">الكتب</span>
+        <span class="n2">جليس وهّاج</span>
+      </div>
+    </div>
+    <button class="back-btn" onclick="goHome()">← رجوع</button>
+  </div>
+  <div class="bp-topbar">
+    <button class="qbtn qbtn-r" onclick="openReadStats()">📖 نسيت ماذا قرأت؟</button>
+    <button class="qbtn qbtn-c" onclick="openCurrentReading()">⏳ لم أنتهِ بعد</button>
+  </div>
+  <div class="books-list" id="books-list"></div>
+</div>
+
+</div>
+
+<!-- ── BOOK FORM ── -->
+<div class="overlay" id="ov-book">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title" id="mbt">📖 تسجيل القراءة</div>
+    <div class="fg"><label class="fl">اسم الطالب</label><select class="fc" id="f-stu"></select></div>
+    <div class="fg"><label class="fl">تاريخ استلام الكتاب</label><input type="date" class="fc" id="f-recv"></div>
+    <div class="fg"><label class="fl">تاريخ تسليم الكتاب</label><input type="date" class="fc" id="f-sub"></div>
+    <div class="fg"><label class="fl">هل قرأت الكتاب كاملاً؟</label>
+      <select class="fc" id="f-full"><option value="yes">✅ نعم، كاملاً</option><option value="no">❌ لا</option></select></div>
+    <div class="fg"><label class="fl">اذكر فائدة من الكتاب</label><textarea class="fc" id="f-ben" rows="3" placeholder="اكتب فائدة..."></textarea></div>
+    <button class="btn-p" onclick="submitForm(false)">✓ حفظ وإنهاء القراءة</button>
+    <button class="btn-s" onclick="submitForm(true)">⏸ لم أنهِ بعد (حفظ للمتابعة)</button>
+    <button class="btn-s" onclick="closeOv('ov-book')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ── READ STATS ── -->
+<div class="overlay" id="ov-stats">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title">📊 كتبي المقروءة</div>
+    <div class="fg"><select class="fc" id="ss-stu" onchange="renderStuStats()"></select></div>
+    <div id="stu-stats"></div>
+    <button class="btn-s" onclick="closeOv('ov-stats')">إغلاق</button>
+  </div>
+</div>
+
+<!-- ── CURRENT READING ── -->
+<div class="overlay" id="ov-cur">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title">⏳ الكتب قيد القراءة</div>
+    <div id="cur-list"></div>
+    <button class="btn-s" onclick="closeOv('ov-cur')">إغلاق</button>
+  </div>
+</div>
+
+<!-- ── COMPLETE ── -->
+<div class="overlay" id="ov-comp">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title">✅ إتمام الكتاب</div>
+    <div class="fg"><label class="fl">تاريخ التسليم</label><input type="date" class="fc" id="c-sub"></div>
+    <div class="fg"><label class="fl">هل قرأته كاملاً؟</label>
+      <select class="fc" id="c-full"><option value="yes">✅ نعم</option><option value="no">❌ لا</option></select></div>
+    <div class="fg"><label class="fl">فائدة من الكتاب</label><textarea class="fc" id="c-ben" rows="3" placeholder="اكتب فائدة..."></textarea></div>
+    <button class="btn-p" onclick="completeBook()">✓ إنهاء القراءة</button>
+    <button class="btn-s" onclick="closeOv('ov-comp')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ── OWNER LOGIN ── -->
+<div class="overlay" id="ov-owlog">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title">🔐 دخول المالك</div>
+    <div class="fg"><label class="fl">كلمة المرور</label>
+      <div class="pw-w">
+        <input type="password" class="fc" id="ow-pw" placeholder="أدخل كلمة المرور" style="padding-left:38px;" onkeydown="if(event.key==='Enter')checkPw()">
+        <button class="pw-t" onclick="togglePw()">👁</button>
+      </div>
+    </div>
+    <button class="btn-p" onclick="checkPw()">دخول</button>
+    <button class="btn-s" onclick="closeOv('ov-owlog')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ── OWNER PANEL ── -->
+<div class="overlay" id="ov-own">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="m-title">📊 لوحة المالك</div>
+    <div class="owner-tabs">
+      <button class="otab on" onclick="owTab(1,this)">أولى متوسط</button>
+      <button class="otab" onclick="owTab(2,this)">ثاني متوسط</button>
+      <button class="otab" onclick="owTab(3,this)">ثالث متوسط</button>
+    </div>
+    <input type="text" class="search-f" id="ow-search" placeholder="🔍 ابحث عن اسم الطالب..." oninput="renderOwner()">
+    <div id="ow-list"></div>
+    <button class="btn-s" onclick="closeOv('ov-own')">إغلاق</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const D={
+  1:{
+    name:'أولى متوسط',
+    books:['أبو تراب','أبو عبيدة الجراح','قصة النبي يونس عليه السلام','شهيد المحراب','أسد اليرموك','الرجل الأمة','تاجر الرحمن','جامع القرآن','حواري النبي ﷺ سعد بن أبي وقاص','صور من حياة الصحابة 1','صور من حياة الصحابة 2','قصة النبي آدم عليه السلام','قصة النبي إبراهيم عليه السلام','قصة النبي أيوب عليه السلام','قصة النبي داود عليه السلام','قصة النبي سليمان عليه السلام','قصة النبي صالح عليه السلام','قصة النبي لوط عليه السلام','قصة النبي نوح عليه السلام'],
+    students:['أسامة محمد المحاول','خالد جابر بن عسكر','سعد فهد الجدوع','عبدالرحمن بندر الحقباني','عبدالرحمن داوود الداوود','عبدالرحمن عبدالعزيز الجطيل','عبدالرحمن عبدالله الحقباني','عبدالعزيز فهد اليحيى','عبدالله فيصل الجريوي','عبدالله ناصر اليوسف','محمد سلمان اليحيى','فهد بن عبدالعزيز الجلال','عبدالعزيز بن خالد العسكر','سلمان العتي']
+  },
+  2:{
+    name:'ثاني متوسط',
+    books:['أبو هريرة','الرجال الثلاثة','القافلة','حكايات من التاريخ 1','حكايات من التاريخ 2','زيد بن ثابت','سوار أمي','صور من حياة الصحابة 3','صور من حياة الصحابة 4','صور من حياة الصحابة 5','صور من حياة الصحابيات 1','قصة النبي محمد ﷺ','قصة النبي عيسى عليه السلام','قصة النبي موسى عليه السلام','قصة النبي يوسف عليه السلام'],
+    students:['تركي عبدالله الموينع','حسام معتصم الحقباني','راشد عبدالله اليوسف','عبد العزيز فهد الشاهين','عبدالإله ناصر اليوسف','عبدالعزيز فهد العسكر','عبدالله بن أحمد القميزي','فهد راشد المطيردي','ماجد عبدالمجيد البرقاوي','محمد بن إبراهيم بن تويم','محمد درع الدرع','ناصر بن يوسف اليوسف','يزن ناصر الدريهم','عبدالرحمن عبدالله الهذيلي','فهد أحمد السماري']
+  },
+  3:{
+    name:'ثالث متوسط',
+    books:['أبي كما عرفته','الرجل المهزوم','السجين يهرب','الوسائل المفيدة','صور من حياة الصحابة 6','صور من حياة الصحابيات 2','لأنك الله','متسلل','الطاهرة خديجة بنت خويلد','مروآت معاصرة 1','مروآت معاصرة 2','صور من حياة التابعين 2','صور من حياة الصحابة 10','رأس شيوم','صور من حياة التابعين ١'],
+    students:['أحمد عبد الله العمودي','أسامة بن فيصل الجطيل','خالد بندر الحقباني','عبدالرحمن ناصر الداوود','عبدالله إبراهيم الهليل','عبدالله بندر العريدي','عبدالله جابر بن عسكر','فارس بندر الحقباني','محمد عبدالعزيز السعيس','ناصر بن فيصل السيف','نواف بن زيد الخنين']
+  }
+};
+
+const QUOTES=[
+  {t:'أعزُّ مكانٍ في الدُّنى سَرْجُ سابحٍ، وخيرُ جليسٍ في الأنامِ كتابُ',s:'المتنبي'},
+  {t:'إني إذا كنت في المنزل جالست أصحاب رسول الله ﷺ',s:'عبد الله بن المبارك رحمه الله'},
+  {t:'ما أشبع من مطالعة الكتب، وإذا رأيت كتاباً لم أقرأه فكأني وقعت على كنز',s:'ابن الجوزي'},
+  {t:'أنا من بَدّلَ بالكُتبِ الصِّحَابَا، لم أجدْ لي وافياً إلا الكِتَابَا',s:'أحمد شوقي'},
+  {t:'القراءة غذاء الروح ودواء العقل',s:''},
+  {t:'الكتابُ والجٌ للأبواب، جريءٌ على الحجاب، مفهِّم لا يفهَم، وناطق لا يتكلم',s:'عبد الله بن المعتز'},
+  {t:'ما أمر الله رسوله بطلب الزيادة في شيء إلا في العلم',s:'الحافظ ابن حجر رحمه الله'},
+  {t:'وكفى بهذا شرفاً للعلم، أنْ أمر نبيّه أن يسأله المزيد منه',s:'ابن القيم رحمه الله'}
+];
+
+function getRec(){try{return JSON.parse(localStorage.getItem('jw_rec')||'[]')}catch{return[]}}
+function saveRec(r){localStorage.setItem('jw_rec',JSON.stringify(r))}
+
+let curGrade=1, curBook='', compId=null, ownerGrade=1;
+
+function init(){
+  bgPat();
+  randQuote();
+  updateCards();
+}
+
+function bgPat(){
+  const c=document.getElementById('bgPat');
+  const ws=['جليس','وهّاج','📚','📖','✨'];
+  let h='';
+  for(let i=0;i<20;i++){
+    const x=Math.random()*94,y=Math.random()*95,r=(Math.random()-.5)*65,s=22+Math.random()*44;
+    h+=`<span style="left:${x}%;top:${y}%;transform:rotate(${r}deg);font-size:${s}px">${ws[i%ws.length]}</span>`;
+  }
+  c.innerHTML=h;
+}
+
+function randQuote(){
+  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('qText').textContent=q.t;
+  document.getElementById('qSrc').textContent=q.s?'— '+q.s:'';
+}
+
+function updateCards(){
+  [1,2,3].forEach(g=>{
+    const bks=D[g].books;
+    document.getElementById('cnt'+g).textContent=bks.length+' كتاباً';
+    const ch=document.getElementById('chips'+g);
+    if(ch) ch.innerHTML=bks.slice(0,4).map(b=>`<span class="chip">${b}</span>`).join('')+`<span class="chip">+${bks.length-4} أخرى</span>`;
+  });
+}
+
+// NAV
+function gotoGrade(g){
+  curGrade=g;
+  document.getElementById('bk-grade-lbl').textContent=D[g].name;
+  renderBooks();
+  document.getElementById('pg-home').classList.remove('active');
+  const bp=document.getElementById('pg-books');
+  bp.style.display='flex';
+  setTimeout(()=>bp.classList.add('active'),10);
+}
+function goHome(){
+  document.getElementById('pg-books').classList.remove('active');
+  document.getElementById('pg-books').style.display='none';
+  randQuote(); updateCards();
+  const ph=document.getElementById('pg-home');
+  ph.style.display='flex';
+  setTimeout(()=>ph.classList.add('active'),10);
+}
+
+// BOOKS
+function renderBooks(){
+  const g=curGrade, recs=getRec();
+  const list=document.getElementById('books-list');
+  list.innerHTML=D[g].books.map((bk,i)=>{
+    const done=recs.find(r=>r.g===g&&r.bk===bk&&r.done);
+    const inp=recs.find(r=>r.g===g&&r.bk===bk&&!r.done);
+    let cls=`book-row gc${g}-s`;
+    if(done)cls+=' is-done';
+    if(inp)cls+=' is-inprog';
+    return `<div class="${cls}" onclick="handleBook(${i})">
+      <span class="book-num">${i+1}</span>
+      <span class="book-title">${bk}</span>
+      <span class="book-badge">${inp?'⏳':done?'':'📖'}</span>
+    </div>`;
+  }).join('');
+}
+
+function handleBook(i){
+  const bk=D[curGrade].books[i], recs=getRec();
+  if(recs.find(r=>r.g===curGrade&&r.bk===bk&&r.done)){toast('عذرًا، سبق لك أن قرأت هذا الكتاب');return;}
+  if(recs.find(r=>r.g===curGrade&&r.bk===bk&&!r.done)){toast('هذا الكتاب قيد القراءة حالياً ⏳');return;}
+  curBook=bk;
+  const sel=document.getElementById('f-stu');
+  sel.innerHTML=D[curGrade].students.map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('mbt').textContent='📖 '+bk;
+  document.getElementById('f-recv').value=today();
+  document.getElementById('f-sub').value='';
+  document.getElementById('f-ben').value='';
+  document.getElementById('f-full').value='yes';
+  openOv('ov-book');
+}
+
+function submitForm(skip){
+  const stu=document.getElementById('f-stu').value;
+  const recv=document.getElementById('f-recv').value;
+  const sub=document.getElementById('f-sub').value;
+  const full=document.getElementById('f-full').value;
+  const ben=document.getElementById('f-ben').value.trim();
+  if(!stu||!recv){toast('الرجاء تعبئة الحقول المطلوبة');return;}
+  const recs=getRec();
+  recs.push({id:Date.now(),g:curGrade,bk:curBook,stu,recv,sub:skip?'':sub,full:skip?'no':full,ben,done:!skip,ts:Date.now()});
+  saveRec(recs);
+  closeOv('ov-book');
+  renderBooks();
+  toast(skip?'📌 حُفظ في "لم أنتهِ بعد"':'✅ تم تسجيل القراءة بنجاح!');
+}
+
+// READ STATS
+function openReadStats(){
+  const sel=document.getElementById('ss-stu');
+  sel.innerHTML=D[curGrade].students.map(s=>`<option>${s}</option>`).join('');
+  renderStuStats(); openOv('ov-stats');
+}
+function renderStuStats(){
+  const stu=document.getElementById('ss-stu').value;
+  const recs=getRec().filter(r=>r.g===curGrade&&r.stu===stu&&r.done);
+  const el=document.getElementById('stu-stats');
+  if(!recs.length){el.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.38);padding:18px">لا توجد كتب مقروءة بعد</div>';return;}
+  el.innerHTML=`<div style="font-size:13px;color:rgba(255,255,255,.5);margin-bottom:10px">عدد الكتب المقروءة: <strong style="color:var(--teal-light)">${recs.length}</strong></div>`+
+    recs.map(r=>`<div class="sc">
+      <div style="flex:1">
+        <div class="sc-name">${r.bk}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.38);margin-top:3px">استلم: ${r.recv||'-'} | سلّم: ${r.sub||'-'}</div>
+        ${r.ben?`<div style="font-size:12px;color:rgba(255,255,255,.58);margin-top:4px">💡 ${r.ben}</div>`:''}
+      </div>
+      <div style="font-size:17px">${r.full==='yes'?'✅':'❌'}</div>
+    </div>`).join('');
+}
+
+// CURRENT
+function openCurrentReading(){
+  const recs=getRec().filter(r=>r.g===curGrade&&!r.done);
+  const el=document.getElementById('cur-list');
+  if(!recs.length){el.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.38);padding:18px">لا توجد كتب قيد القراءة</div>';}
+  else el.innerHTML=recs.map(r=>`<div class="cur-card">
+    <div class="cur-title">📖 ${r.bk}</div>
+    <div class="cur-sub">👤 ${r.stu}</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.4);margin-top:3px">استلم: ${r.recv||'-'}</div>
+    <button onclick="openComp(${r.id})" style="margin-top:10px;padding:8px 13px;border-radius:9px;background:rgba(26,159,160,.25);border:1px solid rgba(26,159,160,.35);color:var(--teal-light);font-family:Tajawal,sans-serif;font-size:13px;cursor:pointer">✓ أنهيت هذا الكتاب</button>
+  </div>`).join('');
+  openOv('ov-cur');
+}
+
+function openComp(id){
+  compId=id;
+  document.getElementById('c-sub').value=today();
+  document.getElementById('c-ben').value='';
+  document.getElementById('c-full').value='yes';
+  closeOv('ov-cur'); openOv('ov-comp');
+}
+function completeBook(){
+  if(!compId)return;
+  const recs=getRec();
+  const idx=recs.findIndex(r=>r.id===compId);
+  if(idx>=0){recs[idx].sub=document.getElementById('c-sub').value;recs[idx].full=document.getElementById('c-full').value;recs[idx].ben=document.getElementById('c-ben').value.trim();recs[idx].done=true;saveRec(recs);}
+  closeOv('ov-comp'); renderBooks(); toast('✅ تم إنهاء الكتاب بنجاح!'); compId=null;
+}
+
+// OWNER
+function openOwnerLogin(){document.getElementById('ow-pw').value='';openOv('ov-owlog');}
+function togglePw(){const i=document.getElementById('ow-pw');i.type=i.type==='password'?'text':'password';}
+function checkPw(){
+  if(document.getElementById('ow-pw').value==='w1234'){
+    closeOv('ov-owlog'); ownerGrade=1; document.getElementById('ow-search').value='';
+    document.querySelectorAll('.otab').forEach((t,i)=>{t.classList.toggle('on',i===0);});
+    renderOwner(); openOv('ov-own');
+  } else toast('⛔ كلمة المرور غير صحيحة، تعذّر الوصول');
+}
+function owTab(g,btn){
+  ownerGrade=g;
+  document.querySelectorAll('.otab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('ow-search').value='';
+  renderOwner();
+}
+function renderOwner(){
+  const g=ownerGrade, srch=document.getElementById('ow-search').value.trim().toLowerCase();
+  const recs=getRec().filter(r=>r.g===g&&r.done);
+  let map={};
+  D[g].students.forEach(s=>{map[s]=0;});
+  recs.forEach(r=>{if(map[r.stu]!==undefined)map[r.stu]++;});
+  let arr=Object.entries(map).sort((a,b)=>b[1]-a[1]);
+  if(srch)arr=arr.filter(([s])=>s.includes(srch));
+  const el=document.getElementById('ow-list');
+  if(!arr.length){el.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.38);padding:18px">لا توجد نتائج</div>';return;}
+  el.innerHTML=arr.map(([nm,cnt],i)=>`<div class="sc">
+    <div class="rank-dot">${i+1}</div>
+    <div class="sc-name" style="margin-right:9px">${nm}</div>
+    <div class="sc-badge">${cnt} كتاب</div>
+  </div>`).join('');
+}
+
+// UTILS
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeOv(id){document.getElementById(id).classList.remove('open');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2800);}
+function today(){return new Date().toISOString().split('T')[0];}
+
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});
+});
+
+init();
+</script>
+</body>
+</html>
